@@ -1,0 +1,25 @@
+name: Deploy to Azure Storage Static Website
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Atsisiunčiamas kodas
+        uses: actions/checkout@v4
+
+      - name: Įkeliama į Azure ($web konteinerį)
+        run: |
+          az storage blob upload-batch \
+            --source . \
+            --destination '$web' \
+            --pattern "*.html" \
+            --overwrite \
+            --connection-string "${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}"
+
+      - name: Svetainės adresas
+        run: echo "https://swarokas8918.z1.web.core.windows.net/"
